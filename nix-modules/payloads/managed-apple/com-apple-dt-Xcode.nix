@@ -71,7 +71,7 @@ let
       _keyNames = lib.mkOption {
         internal = true;
         type = lib.types.listOf lib.types.str;
-        default = [ "IDEProhibitOnDeviceModelInteraction" "IDEProhibitRemoteModelInteraction" "CodingAssistantAllowExternalIntegrations" "DVTTextShowCompletionsOnEsc" ];
+        default = [ "IDEProhibitOnDeviceModelInteraction" "IDEProhibitRemoteModelInteraction" "CodingAssistantAllowExternalIntegrations" "DVTTextShowCompletionsOnEsc" "DVTWorkspaceDimUnfocusedEditorPanes" ];
         description = "Payload keys of this manifest, used to detect legacy flat syntax.";
       };
 
@@ -104,6 +104,12 @@ let
         type = types.nullOr (types.bool);
         default = null;
         description = "If 'false', disables the showing of completions when Escape is pressed.";
+      };
+
+      DVTWorkspaceDimUnfocusedEditorPanes = lib.mkOption {
+        type = types.nullOr (types.bool);
+        default = null;
+        description = "If 'false', disables the dimming of code editors other than the one focused, when working with multiple editors in the same window.";
       };
 
     };
