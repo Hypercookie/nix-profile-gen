@@ -71,7 +71,7 @@ let
       _keyNames = lib.mkOption {
         internal = true;
         type = lib.types.listOf lib.types.str;
-        default = [ "PFC_SegmentedControl_0" "DEBUG" "title" "icon" "message" "banner" "background" "runAt" "accentColor" "tileColor" "finalCountdown" "finalAction" "totalDownloadBytes" "jssID" "computerID" "userID" "enrollmentUserID" "computerNameTemplate" "overrideSerialNumber" "hideActionLabels" "actionOutputLogging" "finishedMessage" "startingMessage" "networkQualityCheck" "hideDebugLabel" "simulateMDM" "help" "userEntry" "enrollmentActions" "finishedScript" "finishedTrigger" "webhooks" "networkCheck" "PLEASE_DO_NOT_TRACK" ];
+        default = [ "PFC_SegmentedControl_0" "DEBUG" "title" "icon" "message" "banner" "background" "runAt" "accentColor" "tileColor" "finalCountdown" "finalAction" "optionalFinalActions" "totalDownloadBytes" "jssID" "computerID" "userID" "enrollmentUserID" "computerNameTemplate" "overrideSerialNumber" "hideActionLabels" "actionOutputLogging" "finishedMessage" "startingMessage" "versionCheck" "networkQualityCheck" "hideDebugLabel" "simulateMDM" "help" "userEntry" "userEntries" "showUserEntryForUserIDs" "enrollmentActions" "finishedScript" "finishedTrigger" "webhooks" "networkCheck" "PLEASE_DO_NOT_TRACK" ];
         description = "Payload keys of this manifest, used to detect legacy flat syntax.";
       };
 
@@ -153,6 +153,12 @@ let
         description = "Sets the action and label for the button shown when Setup Manger has completed.";
       };
 
+      optionalFinalActions = lib.mkOption {
+        type = types.nullOr (types.bool);
+        default = null;
+        description = "When this key is set to true, holding the Option key when clicking the finalAction button will show alternative final actions.";
+      };
+
       totalDownloadBytes = lib.mkOption {
         type = types.nullOr (types.int);
         default = null;
@@ -217,6 +223,12 @@ let
         type = types.nullOr (types.str);
         default = null;
         description = "Custom message shown while Setup Manager is \"Getting Ready…\" Supports Markdown and substitutions.";
+      };
+
+      versionCheck = lib.mkOption {
+        type = types.nullOr (types.bool);
+        default = null;
+        description = "Setup Manager checks once at launch whether a newer version is available on GitHub. Results are logged and shown in About this Mac... See documentation for full details.";
       };
 
       networkQualityCheck = lib.mkOption {
@@ -683,6 +695,76 @@ let
         description = "When any of these are defined, Setup Manager will prompt for user data while the enrollment actions are running.";
       };
 
+      userEntries = lib.mkOption {
+        type = types.nullOr (types.listOf (types.submodule {
+          options = {
+            identifier = lib.mkOption {
+              type = types.nullOr (types.enum [ "userID" "email" "endUsername" "realname" "position" "phone" "department" "building" "room" "assetTag" "computerName" ]);
+              default = null;
+              description = "Unique identifier for user entry field";
+            };
+            default = lib.mkOption {
+              type = types.nullOr (types.str);
+              default = null;
+              description = "A pre-populated value for the field. Supports substitutions.";
+            };
+            placeholder = lib.mkOption {
+              type = types.nullOr (types.str);
+              default = null;
+              description = "A placeholder value for the field. This is displayed in gray when no value has been entered. Supports substitutions.";
+            };
+            options = lib.mkOption {
+              type = types.nullOr (types.listOf (types.str));
+              default = null;
+              description = "Options";
+            };
+            validation = lib.mkOption {
+              type = types.nullOr (types.str);
+              default = null;
+              description = "A regular expression used to validate the value of the field.";
+            };
+            validationMessage = lib.mkOption {
+              type = types.nullOr (types.str);
+              default = null;
+              description = "A message displayed to the user when the field fails to match the regular expression. Supports substitutions.";
+            };
+            label = lib.mkOption {
+              type = types.nullOr (types.str);
+              default = null;
+              description = "Override the default label of the field.";
+            };
+            icons = lib.mkOption {
+              type = types.nullOr (types.listOf (types.submodule {
+                options = {
+                  identifier = lib.mkOption {
+                    type = types.nullOr (types.str);
+                    default = null;
+                  };
+                  icon = lib.mkOption {
+                    type = types.nullOr (types.str);
+                    default = null;
+                  };
+                  label = lib.mkOption {
+                    type = types.nullOr (types.str);
+                    default = null;
+                  };
+                };
+              }));
+              default = null;
+              description = "A horizontal list of icons";
+            };
+          };
+        }));
+        default = null;
+        description = "Define the fields that Setup Manager will prompt for user data while the enrollment actions are running.";
+      };
+
+      showUserEntryForUserIDs = lib.mkOption {
+        type = types.nullOr (types.listOf (types.str));
+        default = null;
+        description = "You can configure Setup Manager to only show the user entry section when specified users have authenticated in enrollment customization.";
+      };
+
       enrollmentActions = lib.mkOption {
         type = types.nullOr (types.listOf (types.submodule {
           options = {
@@ -785,10 +867,58 @@ let
                     default = null;
                     description = "Webhook URL";
                   };
+                  username = lib.mkOption {
+                    type = types.nullOr (types.str);
+                    default = null;
+                    description = "Username for basic HTTP authentication";
+                  };
+                  password = lib.mkOption {
+                    type = types.nullOr (types.str);
+                    default = null;
+                    description = "Password for basic HTTP authentication";
+                  };
+                  token = lib.mkOption {
+                    type = types.nullOr (types.str);
+                    default = null;
+                    description = "Token for HTTP authentication. May require 'Bearer: ' as a prefix";
+                  };
                 };
               }));
               default = null;
               description = "Webhooks called when Setup Manager starts its workflow.";
+            };
+            userEntry = lib.mkOption {
+              type = types.nullOr (types.listOf (types.submodule {
+                options = {
+                  kind = lib.mkOption {
+                    type = types.nullOr (types.enum [ "generic" "teams" "slack" ]);
+                    default = null;
+                    description = "Kind of webhook";
+                  };
+                  url = lib.mkOption {
+                    type = types.nullOr (types.str);
+                    default = null;
+                    description = "Webhook URL";
+                  };
+                  username = lib.mkOption {
+                    type = types.nullOr (types.str);
+                    default = null;
+                    description = "Username for basic HTTP authentication";
+                  };
+                  password = lib.mkOption {
+                    type = types.nullOr (types.str);
+                    default = null;
+                    description = "Password for basic HTTP authentication";
+                  };
+                  token = lib.mkOption {
+                    type = types.nullOr (types.str);
+                    default = null;
+                    description = "Token for HTTP authentication. May require 'Bearer: ' as a prefix";
+                  };
+                };
+              }));
+              default = null;
+              description = "Webhooks called during a waitForUserEntry action (if present).";
             };
             finished = lib.mkOption {
               type = types.nullOr (types.listOf (types.submodule {
@@ -802,6 +932,21 @@ let
                     type = types.nullOr (types.str);
                     default = null;
                     description = "Webhook URL";
+                  };
+                  username = lib.mkOption {
+                    type = types.nullOr (types.str);
+                    default = null;
+                    description = "Username for basic HTTP authentication";
+                  };
+                  password = lib.mkOption {
+                    type = types.nullOr (types.str);
+                    default = null;
+                    description = "Password for basic HTTP authentication";
+                  };
+                  token = lib.mkOption {
+                    type = types.nullOr (types.str);
+                    default = null;
+                    description = "Token for HTTP authentication. May require 'Bearer: ' as a prefix";
                   };
                 };
               }));
