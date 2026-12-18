@@ -121,7 +121,7 @@ let
                 };
               }));
               default = null;
-              description = "Specifies the policies for the app via the Accessibility subsystem. In macOS 27.0, the device shows a non-blocking notification for each application when this setting is applied, and it allows the user to make changes to the setting in the System Settings app.\nDeprecated: use the 'Privacy' key in the declarative management 'com.apple.configuration.app.settings' configuration.";
+              description = "Specifies the policies for the app via the Accessibility subsystem. In macOS 27.0, the device shows a non-blocking notification for each application when this setting is applied, and it allows the user to make changes to the setting in the System Settings app. In macOS 27.3, the device shows a non-blocking notification for each application when this setting is applied, and it prevents the user from making changes to the setting in the System Settings app.\nDeprecated: use the 'Privacy' key in the declarative management 'com.apple.configuration.app.settings' configuration.";
             };
             AppleEvents = lib.mkOption {
               type = types.nullOr (types.listOf (types.submodule {

@@ -109,6 +109,7 @@
     ./apple/com-apple-systemmigration.nix
     ./apple/com-apple-systempolicy-control.nix
     ./apple/com-apple-systempolicy-managed.nix
+    ./apple/com-apple-systempolicy-rule.nix
     ./apple/com-apple-systempreferences.nix
     ./apple/com-apple-systemuiserver.nix
     ./apple/com-apple-thirdactiveethernet-managed.nix
@@ -155,6 +156,7 @@
     ./managed-applications/MunkiReport.nix
     ./managed-applications/SupportCompanion.nix
     ./managed-applications/com-1password-1password.nix
+    ./managed-applications/com-DigiDNA-iMazingProfileEditorMac.nix
     ./managed-applications/com-ThomsonResearchSoft-EndNote.nix
     ./managed-applications/com-agilebits-onepassword7.nix
     ./managed-applications/com-alectrona-patch-agent.nix
@@ -214,6 +216,7 @@
     ./managed-applications/com-microsoft-Edge.nix
     ./managed-applications/com-microsoft-Excel.nix
     ./managed-applications/com-microsoft-Office365ServiceV2.nix
+    ./managed-applications/com-microsoft-OneDrive-mac.nix
     ./managed-applications/com-microsoft-OneDrive.nix
     ./managed-applications/com-microsoft-OneDriveUpdater.nix
     ./managed-applications/com-microsoft-Outlook.nix

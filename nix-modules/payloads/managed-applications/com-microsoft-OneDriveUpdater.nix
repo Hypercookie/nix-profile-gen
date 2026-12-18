@@ -83,9 +83,9 @@ let
       };
 
       Tier = lib.mkOption {
-        type = types.nullOr (types.enum [ "Production" "Insiders" "Enterprise" ]);
+        type = types.nullOr (types.enum [ "Insiders" "Production" "Enterprise" ]);
         default = null;
-        description = "Defines the update ring.";
+        description = "The sync app update ring for users. When set, users can't change it.";
       };
 
     };
